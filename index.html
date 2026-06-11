@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elunaré – A World Beneath Two Moons</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amber: #c8813a;
+      --amber-light: #e8a85a;
+      --azure: #a8c4d8;
+      --azure-light: #cce0ef;
+      --deep: #0c0d14;
+      --mid: #141620;
+      --surface: #1a1c2a;
+      --text: #e8e0d0;
+      --muted: #9a9080;
+      --purple: #9b6fbe;
+      --green: #4a9e6a;
+      --blue: #5a8fc0;
+      --red: #c05a5a;
+      --gold: #c8a83a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'EB Garamond', Georgia, serif;
+      background: var(--deep);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.8;
+    }
+
+    /* ── LANG SWITCH ── */
+    .lang-switch {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.5rem;
+      z-index: 100;
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(12,13,20,0.6);
+      backdrop-filter: blur(8px);
+      padding: 0.5rem 1rem;
+      border: 1px solid rgba(200,129,58,0.25);
+      border-radius: 1px;
+    }
+    .lang-current { color: var(--amber-light); }
+    .lang-sep { color: rgba(255,255,255,0.2); }
+    .lang-link {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .lang-link:hover { color: var(--text); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      display: none;
+    }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at center bottom, rgba(12,13,20,1.0) 0%, rgba(12,13,20,0.95) 30%, transparent 65%),
+        radial-gradient(ellipse at center top, rgba(12,13,20,0.6) 0%, transparent 50%),
+        linear-gradient(to bottom, rgba(12,13,20,0.3) 0%, rgba(12,13,20,0.0) 35%, rgba(12,13,20,0.95) 100%);
+    }
+
+    .star-field::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 25%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 15%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 30% 45%, rgba(200,180,255,0.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 70% 35%, rgba(180,210,255,0.4) 0%, transparent 100%);
+    }
+
+
+
+
+    .hero-moons {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: min(42vw, 460px);
+      height: min(55vw, 600px);
+      background-image: url('hero_bg_goddess.png');
+      background-size: 310% auto;
+      background-position: 100% 3%;
+      mix-blend-mode: screen;
+      opacity: 0.88;
+      -webkit-mask-image: radial-gradient(ellipse 85% 80% at 85% 30%, black 30%, transparent 75%);
+      mask-image: radial-gradient(ellipse 85% 80% at 85% 30%, black 30%, transparent 75%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @media (max-width: 700px) {
+      .hero-moons {
+        width: 60vw;
+        height: 70vw;
+        background-size: 250% auto;
+        background-position: 90% 5%;
+        opacity: 0.7;
+      }
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 700px; }
+
+    .hero-eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.35em;
+      color: var(--amber-light);
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      opacity: 0.85;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(3rem, 7vw, 5.2rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, var(--amber-light) 0%, #f0e0b0 45%, var(--azure-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-tagline {
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--azure-light);
+      opacity: 0.85;
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.02em;
+    }
+
+    .divider-rune {
+      color: var(--amber);
+      font-size: 1.1rem;
+      letter-spacing: 1rem;
+      opacity: 0.6;
+      margin-bottom: 2.5rem;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      animation: fadeUpDown 2.5s ease-in-out infinite;
+    }
+    @keyframes fadeUpDown {
+      0%,100% { opacity: 0.3; transform: translateX(-50%) translateY(0); }
+      50% { opacity: 0.7; transform: translateX(-50%) translateY(-6px); }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    h2 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2rem;
+      line-height: 1.3;
+    }
+
+    .rule {
+      border: none;
+      border-top: 1px solid rgba(200,129,58,0.2);
+      margin: 0 auto;
+      width: 55%;
+    }
+
+    p { margin-bottom: 1.2rem; font-size: 1.1rem; color: rgba(232,224,208,0.88); }
+
+    /* ── ONE MOON BANNER ── */
+    .one-moon-banner {
+      position: relative;
+      width: 100%;
+      margin: 2.5rem 0;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .one-moon-banner img {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      object-position: center 30%;
+      display: block;
+      filter: saturate(0.9) brightness(0.82);
+    }
+    .one-moon-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(12,13,20,0.5) 0%, transparent 25%, transparent 70%, rgba(12,13,20,0.75) 100%);
+    }
+
+    /* ── GODDESS BANNER ── */
+    .goddess-banner {
+      position: relative;
+      width: 100%;
+      margin: 3rem 0;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .goddess-banner img {
+      width: 100%;
+      height: 480px;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      filter: saturate(1.05) brightness(0.85);
+    }
+    .goddess-banner-overlay {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(12,13,20,0.35) 0%, transparent 30%, transparent 65%, rgba(12,13,20,0.7) 100%),
+        linear-gradient(to right, rgba(12,13,20,0.2) 0%, transparent 40%);
+    }
+
+    @media (max-width: 700px) {
+      .one-moon-banner img { height: 260px; }
+      .goddess-banner img { height: 280px; }
+    }
+
+    /* ── TWO MOONS ── */
+    .two-moons-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+    .moon-card {
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 2px;
+      padding: 2rem;
+      background: var(--surface);
+    }
+    .moon-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      letter-spacing: 0.08em;
+    }
+    .moon-card.amber h3 { color: var(--amber-light); }
+    .moon-card.azure  h3 { color: var(--azure-light); }
+    .moon-card ul { list-style: none; padding: 0; }
+    .moon-card ul li {
+      font-size: 0.95rem;
+      color: var(--muted);
+      padding: 0.25rem 0;
+      padding-left: 1.2rem;
+      position: relative;
+    }
+    .moon-card ul li::before { content: '—'; position: absolute; left: 0; opacity: 0.4; }
+
+    .myth-block {
+      border-left: 2px solid rgba(200,129,58,0.35);
+      padding-left: 1.8rem;
+      margin-top: 2.5rem;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: rgba(232,224,208,0.7);
+      line-height: 2;
+    }
+
+    /* ── FIVE LINEAGES ── */
+    #five-lineages {
+      background: var(--mid);
+      padding: 0;
+      max-width: none;
+    }
+    #five-lineages > .inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .lineage-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .lineage-card {
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 2px;
+      overflow: hidden;
+      background: var(--surface);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .lineage-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+
+    .lineage-portrait {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      filter: saturate(1.1);
+    }
+
+    .lineage-portrait-overlay {
+      position: relative;
+    }
+    .lineage-portrait-overlay::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--surface));
+    }
+
+    .lineage-body { padding: 1.6rem; flex: 1; display: flex; flex-direction: column; }
+
+    .lineage-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .lineage-gem {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .gem-purple { background: radial-gradient(circle at 35% 35%, #c89cec, var(--purple)); box-shadow: 0 0 8px rgba(155,111,190,0.6); }
+    .gem-green  { background: radial-gradient(circle at 35% 35%, #7cd89a, var(--green)); box-shadow: 0 0 8px rgba(74,158,106,0.6); }
+    .gem-blue   { background: radial-gradient(circle at 35% 35%, #8dc4f0, var(--blue)); box-shadow: 0 0 8px rgba(90,143,192,0.6); }
+    .gem-red    { background: radial-gradient(circle at 35% 35%, #f09090, var(--red)); box-shadow: 0 0 8px rgba(192,90,90,0.6); }
+    .gem-gold   { background: radial-gradient(circle at 35% 35%, #f0d878, var(--gold)); box-shadow: 0 0 8px rgba(200,168,58,0.6); }
+
+    .lineage-card h3 {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      opacity: 0.7;
+      margin-bottom: 0.2rem;
+    }
+    .lineage-alt {
+      font-size: 1.1rem;
+      color: var(--text);
+      font-style: italic;
+      margin-bottom: 0.9rem;
+      display: block;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
+    }
+    .lineage-desc {
+      font-size: 0.92rem;
+      color: rgba(232,224,208,0.72);
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      flex: 1;
+    }
+    .lineage-motto {
+      font-size: 0.82rem;
+      font-style: italic;
+      opacity: 0.5;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding-top: 0.8rem;
+    }
+
+    /* ── EYE STORIES ── */
+    #eye-stories { background: var(--deep); max-width: none; padding: 0 0 4rem; }
+    #eye-stories .inner-intro { max-width: 900px; margin: 0 auto; padding: 6rem 2rem 1rem; }
+
+    .story-chapter { margin-top: 5rem; --accent: var(--amber); --accent-light: var(--amber-light); }
+    .chapter-purple { --accent: var(--purple); --accent-light: #c9a2e8; }
+    .chapter-green  { --accent: var(--green);  --accent-light: #8fd4a8; }
+    .chapter-blue   { --accent: var(--blue);   --accent-light: #9cc6ee; }
+    .chapter-red    { --accent: var(--red);    --accent-light: #e89a9a; }
+    .chapter-gold   { --accent: var(--gold);   --accent-light: #ead98e; }
+
+    .story-banner { position: relative; height: clamp(340px, 60vh, 560px); overflow: hidden; }
+    .story-banner img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 35%;
+      display: block;
+      filter: saturate(1.05) brightness(0.85);
+    }
+    .story-banner-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(12,13,20,0.6) 0%, rgba(12,13,20,0.1) 30%, rgba(12,13,20,0.15) 55%, rgba(12,13,20,0.96) 100%);
+    }
+    .story-banner-caption {
+      position: absolute; bottom: 1.6rem; left: 0; right: 0;
+      margin: 0 auto;
+      width: 100%; max-width: 860px;
+      padding: 0 2rem;
+    }
+    .story-chapter-num {
+      font-family: 'Cinzel', serif;
+      font-size: 0.66rem;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      opacity: 0.9;
+      margin-bottom: 0.5rem;
+    }
+    .story-banner-caption h3 {
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+    .story-banner-caption h3 span {
+      font-style: italic;
+      font-weight: 400;
+      font-size: 0.72em;
+      color: var(--accent-light);
+      margin-left: 0.8em;
+      letter-spacing: 0.04em;
+    }
+    .story-poem {
+      font-style: italic;
+      font-size: 0.95rem;
+      color: rgba(232,224,208,0.8);
+      margin-top: 0.7rem;
+      line-height: 2;
+    }
+
+    .story-body { max-width: 760px; margin: 0 auto; padding: 3rem 2rem 0; }
+    .story-body p { font-size: 1rem; line-height: 2; }
+    .story-quote {
+      font-style: italic;
+      color: var(--accent-light) !important;
+      border-left: 2px solid var(--accent);
+      padding-left: 1.3rem;
+      margin-top: 2rem;
+      opacity: 0.92;
+    }
+
+    .story-inset { position: relative; margin: 2.5rem 0; overflow: hidden; border-radius: 2px; }
+    .story-inset img {
+      width: 100%; height: 340px;
+      object-fit: cover; object-position: center 25%;
+      display: block;
+      filter: saturate(0.95) brightness(0.85);
+    }
+    .story-inset::after {
+      content: '';
+      position: absolute; inset: 0;
+      border: 1px solid rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+
+    .story-voices { margin-top: 2.8rem; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 2rem; }
+    .voices-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0.7;
+      margin-bottom: 1.6rem;
+    }
+    .voice {
+      position: relative;
+      padding-left: 1.7rem;
+      margin-bottom: 1.6rem;
+      font-style: italic;
+      font-size: 0.95rem;
+      color: rgba(232,224,208,0.8);
+      line-height: 1.9;
+    }
+    .voice::before {
+      content: '';
+      position: absolute; left: 0; top: 0.6em;
+      width: 9px; height: 9px;
+      border-radius: 50%;
+    }
+    .voice-purple::before { background: radial-gradient(circle at 35% 35%, #c89cec, var(--purple)); box-shadow: 0 0 6px rgba(155,111,190,0.6); }
+    .voice-green::before  { background: radial-gradient(circle at 35% 35%, #7cd89a, var(--green)); box-shadow: 0 0 6px rgba(74,158,106,0.6); }
+    .voice-blue::before   { background: radial-gradient(circle at 35% 35%, #8dc4f0, var(--blue)); box-shadow: 0 0 6px rgba(90,143,192,0.6); }
+    .voice-red::before    { background: radial-gradient(circle at 35% 35%, #f09090, var(--red)); box-shadow: 0 0 6px rgba(192,90,90,0.6); }
+    .voice-gold::before   { background: radial-gradient(circle at 35% 35%, #f0d878, var(--gold)); box-shadow: 0 0 6px rgba(200,168,58,0.6); }
+    .voice cite {
+      display: block;
+      font-style: normal;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    .story-coda {
+      max-width: 700px;
+      margin: 5rem auto 0;
+      padding: 0 2rem;
+      text-align: center;
+      font-style: italic;
+      color: rgba(232,224,208,0.65);
+      line-height: 2.2;
+    }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.9s ease, transform 0.9s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+
+    @media (max-width: 700px) {
+      .story-banner { height: 300px; }
+      .story-inset img { height: 220px; }
+    }
+
+    /* ── POEM ── */
+    #poem { text-align: center; }
+
+    .poem-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+      margin-top: 2.5rem;
+      text-align: left;
+    }
+
+    .poem-image-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    .poem-image-wrap img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      filter: saturate(0.9) brightness(0.95);
+    }
+    .poem-image-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(200,129,58,0.25);
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .poem-block {
+      padding: 2rem;
+      border: 1px solid rgba(200,129,58,0.2);
+      background: var(--surface);
+      position: relative;
+    }
+    .poem-block::before, .poem-block::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      border-color: var(--amber);
+      border-style: solid;
+      opacity: 0.4;
+    }
+    .poem-block::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .poem-block::after  { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .poem-block p {
+      font-size: 1rem;
+      font-style: italic;
+      color: rgba(232,224,208,0.85);
+      margin-bottom: 1.3rem;
+      line-height: 1.9;
+      text-align: left;
+    }
+    .poem-line-highlight { color: var(--amber-light); }
+    .poem-sig {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      margin-top: 0.5rem;
+      margin-bottom: 0 !important;
+      text-align: right;
+    }
+
+    /* ── THEMES ── */
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin-top: 3rem;
+    }
+    .theme-item {
+      padding: 1.4rem;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 2px;
+      background: var(--surface);
+      font-size: 0.95rem;
+      color: rgba(232,224,208,0.75);
+      text-align: center;
+      font-style: italic;
+    }
+    .theme-item span {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--amber);
+      font-style: normal;
+      margin-bottom: 0.4rem;
+      opacity: 0.8;
+    }
+
+    /* ── CTA ── */
+    #cta {
+      text-align: center;
+      padding: 8rem 2rem;
+      position: relative;
+      overflow: hidden;
+      max-width: none;
+    }
+    .cta-bg {
+      position: absolute; inset: 0;
+      background-image: url('lineage_gold.png');
+      background-size: cover;
+      background-position: center 20%;
+      filter: brightness(0.12) saturate(1.2);
+    }
+    .cta-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(12,13,20,0.7) 0%, rgba(12,13,20,0.5) 50%, rgba(12,13,20,0.85) 100%);
+    }
+    .cta-content { position: relative; z-index: 1; }
+    #cta h2 { margin-bottom: 1rem; }
+    #cta p { max-width: 520px; margin: 0 auto 2.5rem; opacity: 0.75; }
+    .cta-btn {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--deep);
+      background: linear-gradient(135deg, var(--amber-light), var(--amber));
+      padding: 1rem 2.8rem;
+      text-decoration: none;
+      border-radius: 1px;
+      transition: filter 0.3s ease, transform 0.2s ease;
+    }
+    .cta-btn:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      opacity: 0.5;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    @media (max-width: 700px) {
+      .two-moons-grid { grid-template-columns: 1fr; }
+      .poem-wrapper { grid-template-columns: 1fr; }
+      .poem-image-wrap img { height: 260px; }
+      .moons { top: 4%; right: 4%; }
+      .moon-amber { width: 70px; height: 70px; }
+      .moon-azure { width: 44px; height: 44px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="lang-switch">
+  <span class="lang-current">EN</span>
+  <span class="lang-sep">|</span>
+  <a href="ja.html" class="lang-link">JP</a>
+</div>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="star-field"></div>
+  <div class="hero-moons" aria-hidden="true"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">A World Beneath Two Moons</p>
+    <h1>Elunaré</h1>
+    <p class="hero-tagline">Where every eye carries a fragment of fate.</p>
+    <div class="divider-rune">✦ ✦ ✦</div>
+    <p style="font-size:1.05rem; color:rgba(232,224,208,0.65); max-width:480px; margin:0 auto;">
+      A Celtic fantasy world of divided moonlight, ancient vows,<br />and five lineages whose gifts are never given without a price.
+    </p>
+  </div>
+  <div class="scroll-hint">↓ &nbsp; scroll to explore &nbsp; ↓</div>
+</div>
+
+<!-- TWO MOONS -->
+<section id="two-moons">
+  <p class="section-label">The Myth of Origin</p>
+  <h2>Two Moons, One Forgotten Light</h2>
+  <p>Before Elunaré knew true night, there was only one moon.</p>
+
+  <div class="one-moon-banner">
+    <img src="goddess_one_moon.png" alt="A world beneath one moon" />
+    <div class="one-moon-overlay"></div>
+  </div>
+  <p>
+    Its light was so vast and unbroken that the world could not dream, and no shadow could rest upon the earth.
+    Then the goddess divided that radiance in two. From one light came the Amber Moon, warm as oath and soil.
+    From the other came the Azure Moon, pale as memory, dream, and unseen desire.
+  </p>
+  <p>
+    Since then, every life beneath the sky has lived between two lights —
+    one that roots the world, and one that calls the heart toward what has not yet come.
+  </p>
+  <div class="goddess-banner">
+    <img src="goddess_two_moons.png" alt="The goddess who divided the light" />
+    <div class="goddess-banner-overlay"></div>
+  </div>
+
+  <div class="two-moons-grid">
+    <div class="moon-card amber">
+      <h3>☽ &nbsp;The Amber Moon</h3>
+      <ul>
+        <li>Oath · Earth · Protection · Continuance</li>
+        <li>A warm light that watches over fields, homes, and vows.</li>
+        <li>It blesses the living world with steadiness, harvest, and the strength to endure.</li>
+      </ul>
+    </div>
+    <div class="moon-card azure">
+      <h3>☽ &nbsp;The Azure Moon</h3>
+      <ul>
+        <li>Dream · Inner Truth · Vision · Future</li>
+        <li>A quiet light that stirs prophecy, longing, and the hidden chambers of the soul.</li>
+        <li>It reveals not what is easy to bear, but what must someday be faced.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="myth-block">
+    When the two moons draw near, the world grows still enough to remember its first light.<br /><br />
+    Some nights are solemn, kept in silence for vows and coronations.<br />
+    Others arrive like festival fire, bright with music, flowers, and promises spoken beneath the sky.<br /><br />
+    Yet every oath made beneath both moons is said to leave an echo that time cannot fully erase.
+  </div>
+</section>
+
+<hr class="rule" />
+
+<!-- FIVE LINEAGES -->
+<section id="five-lineages">
+  <div class="inner">
+    <p class="section-label">The Five Lineages</p>
+    <h2>Eyes That Carry Destiny</h2>
+    <p>In Elunaré, the colour of one's eyes is never merely colour.</p>
+    <p>
+      Some eyes are born of blood. Some are chosen without warning.
+      Each carries a gift the world may call sacred — and a burden the soul must learn to bear.
+    </p>
+
+    <div class="lineage-grid">
+
+      <div class="lineage-card">
+        <div class="lineage-portrait-overlay">
+          <img class="lineage-portrait"
+               src="lineage_amethyst.png"
+               alt="Amethyst eyes" />
+        </div>
+        <div class="lineage-body">
+          <div class="lineage-header">
+            <div class="lineage-gem gem-purple"></div>
+            <h3>the Amethyst Eye</h3>
+          </div>
+          <span class="lineage-alt">Daughter of the Azure Moon</span>
+          <p class="lineage-desc">
+            Chosen by moonlight rather than blood, the Amethyst Eye sees the shape of futures not yet born.
+            Her visions may reveal what is coming, but love itself becomes the boundary she must never cross.
+          </p>
+          <p class="lineage-motto">She may love deeply — but she may not save by her own power.</p>
+        </div>
+      </div>
+
+      <div class="lineage-card">
+        <div class="lineage-portrait-overlay">
+          <img class="lineage-portrait"
+               src="lineage_emerald.png"
+               alt="Emerald eyes" style="object-position: center 15%;" />
+        </div>
+        <div class="lineage-body">
+          <div class="lineage-header">
+            <div class="lineage-gem gem-green"></div>
+            <h3>the Emerald Eye</h3>
+          </div>
+          <span class="lineage-alt">Blessing of the Amber Moon</span>
+          <p class="lineage-desc">
+            The Emerald Eye carries a song that awakens the earth. Where her blessing falls, fields breathe,
+            wounds soften, and life remembers how to rise again. Yet in times of true need, the song may ask
+            more of her than any heart should give.
+          </p>
+          <p class="lineage-motto">Her blessing gives life — but her wish may spend her own.</p>
+        </div>
+      </div>
+
+      <div class="lineage-card">
+        <div class="lineage-portrait-overlay">
+          <img class="lineage-portrait"
+               src="lineage_sapphire.png"
+               alt="Sapphire eyes" />
+        </div>
+        <div class="lineage-body">
+          <div class="lineage-header">
+            <div class="lineage-gem gem-blue"></div>
+            <h3>the Sapphire Eye</h3>
+          </div>
+          <span class="lineage-alt">Keeper of the Blood Oath</span>
+          <p class="lineage-desc">
+            The Sapphire Eye belongs to the royal bloodline, where power is bound not to desire, but to vow.
+            So long as the oath is kept, the line endures. If it is broken, the wound passes quietly
+            into every heir yet to come.
+          </p>
+          <p class="lineage-motto">He may wear the crown — but the oath wears him first.</p>
+        </div>
+      </div>
+
+      <div class="lineage-card">
+        <div class="lineage-portrait-overlay">
+          <img class="lineage-portrait"
+               src="lineage_ruby.png"
+               alt="Ruby eyes" />
+        </div>
+        <div class="lineage-body">
+          <div class="lineage-header">
+            <div class="lineage-gem gem-red"></div>
+            <h3>the Ruby Eye</h3>
+          </div>
+          <span class="lineage-alt">Silent Watcher</span>
+          <p class="lineage-desc">
+            The Ruby Eye does not judge, and does not command. Her gaze receives what the world has made true:
+            vows kept, promises broken, kindness offered, beauty preserved, and memories no one else
+            can hold so clearly.
+          </p>
+          <p class="lineage-motto">She may see the truth — but she cannot turn its course.</p>
+        </div>
+      </div>
+
+      <div class="lineage-card">
+        <div class="lineage-portrait-overlay">
+          <img class="lineage-portrait"
+               src="lineage_gold.png"
+               alt="Gold eyes" style="object-position: center 15%;" />
+        </div>
+        <div class="lineage-body">
+          <div class="lineage-header">
+            <div class="lineage-gem gem-gold"></div>
+            <h3>the Gold Eye</h3>
+          </div>
+          <span class="lineage-alt">Final Arbiter</span>
+          <p class="lineage-desc">
+            The Gold Eye appears only once in an age, hidden within a noble bloodline and spoken of more
+            in fragments than in certainty. He does not answer every call. He moves only when the world
+            itself has reached the edge of change.
+          </p>
+          <p class="lineage-motto">He may change all — and says almost nothing.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="rule" />
+
+<!-- EYE STORIES -->
+<section id="eye-stories">
+  <div class="inner-intro">
+    <p class="section-label">Tales of the Eyes</p>
+    <h2>Five Eyes, Five Fates</h2>
+    <p>The lore of <span class="wn">Elunaré</span> lived in the telling long before it was ever written down.<br />
+    What follows are the fragments that remain of the five lineages —<br />
+    and the words the eyes left one another.</p>
+  </div>
+
+  <!-- I. AMETHYST -->
+  <article class="story-chapter chapter-purple">
+    <div class="story-banner">
+      <img src="eye_amethyst.png" alt="The Amethyst Eye" />
+      <div class="story-banner-overlay"></div>
+      <div class="story-banner-caption reveal">
+        <p class="story-chapter-num">The First Eye · Amethyst</p>
+        <h3>The Amethyst Eye<span>Daughter of the Azure Moon</span></h3>
+        <p class="story-poem">You who bear the amethyst eyes, daughter of the Azure Moon —<br />choose love, and to the moon you shall return.</p>
+      </div>
+    </div>
+    <div class="story-body reveal">
+      <p>
+        The amethyst eyes are not passed down by blood. One night, without warning,
+        the Azure Moon chooses a daughter. Her eyes see the outline of a future not yet born.
+      </p>
+      <p>
+        Yet the law of the moon forbids one thing only — to use that gift for the one she loves.
+      </p>
+      <p>
+        The future frightens people. Still, she cannot stop seeing.
+        For to see is not the same as to save.
+      </p>
+      <p class="story-quote">"Your song is like spring.<br />But spring pretends not to know the names of the flowers that fall."</p>
+      <div class="story-voices">
+        <p class="voices-label">— What the other eyes say of her —</p>
+        <blockquote class="voice voice-green">
+          "If you keep staring at the future, today's tea will go cold."
+          <cite>The Emerald Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-red">
+          "Seeing is not always salvation. That much, I also know."
+          <cite>The Ruby Eye</cite>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+
+  <!-- II. EMERALD -->
+  <article class="story-chapter chapter-green">
+    <div class="story-banner">
+      <img src="eye_emerald.png" alt="The Emerald Eye" />
+      <div class="story-banner-overlay"></div>
+      <div class="story-banner-caption reveal">
+        <p class="story-chapter-num">The Second Eye · Emerald</p>
+        <h3>The Emerald Eye<span>Blessing of the Amber Moon</span></h3>
+        <p class="story-poem">You who bear the emerald eyes, blessing of the Amber Moon —<br />your song shall water the earth, and life shall flow on.</p>
+      </div>
+    </div>
+    <div class="story-body reveal">
+      <p>
+        The emerald eyes live closest to the people — by the fields, by the chapel,
+        beside the laughter of children. Their song wakes the earth, eases wounds,
+        and helps life stand once more.
+      </p>
+      <p>
+        But a true song of wishing carves away the singer's own life.
+        She knows this. She knows — and she sings anyway.
+      </p>
+      <p>
+        Never tragic. Never dark. And yet, never light.
+      </p>
+      <p class="story-quote">"If there is a life I can save, I will sing.<br />Even if my voice trembles."</p>
+      <div class="story-voices">
+        <p class="voices-label">— What the other eyes say of her —</p>
+        <blockquote class="voice voice-purple">
+          "Please, do not try to answer every wish. Your life belongs to you as well."
+          <cite>The Amethyst Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-red">
+          "When you sing, the earth breathes."
+          <cite>The Ruby Eye</cite>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+
+  <!-- III. SAPPHIRE -->
+  <article class="story-chapter chapter-blue">
+    <div class="story-banner">
+      <img src="eye_sapphire.png" alt="The Sapphire Eye" />
+      <div class="story-banner-overlay"></div>
+      <div class="story-banner-caption reveal">
+        <p class="story-chapter-num">The Third Eye · Sapphire</p>
+        <h3>The Sapphire Eye<span>Keeper of the Blood Oath</span></h3>
+        <p class="story-poem">You who bear the sapphire eyes, keeper of the blood oath —<br />keep the vow, and the royal line shall endure.</p>
+      </div>
+    </div>
+    <div class="story-body reveal">
+      <p>
+        The sapphire eyes dwell in royal blood. Their power is bound not to desire, but to oath.
+        While the oath is kept, the royal line endures; an oath once broken is passed down
+        as a quiet wound to heirs not yet born.
+      </p>
+      <p>
+        It is said that when the land lay barren, the sapphire king walked to the blessing-singer
+        himself and bowed his head — knowing the song would carve away her life, and unable,
+        as a ruler, to leave the land to die. Not to command, but to ask:
+        it was the only honesty left to one bound by oath.
+      </p>
+      <p>
+        He admits his fear — and does not run. That is the sapphire eye.
+      </p>
+      <p class="story-quote">"If ever I lose my way —<br />then, I ask you: witness it."</p>
+      <div class="story-voices">
+        <p class="voices-label">— What the other eyes say of him —</p>
+        <blockquote class="voice voice-purple">
+          "Your oath is beautiful. But the most beautiful chains are the hardest to unfasten."
+          <cite>The Amethyst Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-green">
+          "Even a king is allowed a little rest, you know."
+          <cite>The Emerald Eye</cite>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+
+  <!-- IV. RUBY -->
+  <article class="story-chapter chapter-red">
+    <div class="story-banner">
+      <img src="eye_ruby.png" alt="The Ruby Eye" />
+      <div class="story-banner-overlay"></div>
+      <div class="story-banner-caption reveal">
+        <p class="story-chapter-num">The Fourth Eye · Ruby</p>
+        <h3>The Ruby Eye<span>Silent Watcher</span></h3>
+        <p class="story-poem">You who bear the ruby eyes, silent watcher —<br />eyes that mirror truth shall become a flame of memory.</p>
+      </div>
+    </div>
+    <div class="story-body reveal">
+      <p>
+        The ruby eyes do not judge, do not command — they only mirror what is true.
+        Hers is not a chosen silence. She is one who has seen truths so heavy that words grow few.
+      </p>
+      <p>
+        Before her eyes, no one can handle truth carelessly. She frightens no one;
+        simply by being there, she makes everyone a little more honest
+        with their words and their vows.
+      </p>
+      <div class="story-inset">
+        <img src="ruby_archive.png" alt="The Ruby Eye writing in the stone archive" />
+      </div>
+      <p>
+        And to mirror truth is not only weight. What is truly beautiful arrives as it truly is.
+        Beside animals — who cannot lie — her expression softens, just a little.
+        That is her quiet salvation.
+      </p>
+      <p>
+        In the act of mirroring itself, a power is at work.
+        She alone does not know it.
+      </p>
+      <p class="story-quote">"Your oath — I wish to witness it.<br />For that is my part to play."</p>
+      <div class="story-voices">
+        <p class="voices-label">— What the other eyes say of her —</p>
+        <blockquote class="voice voice-purple">
+          "Each time you fall silent, I understand: nothing can be changed now."
+          <cite>The Amethyst Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-green">
+          "You don't have to talk. But — may I sit beside you?"
+          <cite>The Emerald Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-blue">
+          "There were times I was afraid. But I have never resented your silence."
+          <cite>The Sapphire Eye</cite>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+
+  <!-- V. GOLD -->
+  <article class="story-chapter chapter-gold">
+    <div class="story-banner">
+      <img src="eye_gold.png" alt="The Gold Eye" />
+      <div class="story-banner-overlay"></div>
+      <div class="story-banner-caption reveal">
+        <p class="story-chapter-num">The Fifth Eye · Gold</p>
+        <h3>The Gold Eye<span>Final Arbiter</span></h3>
+        <p class="story-poem">You who bear the golden eyes, final judge of fate —<br />when you move, transformation shall come upon the world.</p>
+      </div>
+    </div>
+    <div class="story-body reveal">
+      <p>
+        The gold eyes appear only once in an age. Theirs is the oldest lineage of all —
+        older than the Amber Moon and the Azure Moon, from the days when a single moon
+        hung alone in the sky.
+      </p>
+      <p>
+        The lore says the goddess who divided the moon entrusted this world to the gold eyes
+        before she departed. But no one in <span class="wn">Elunaré</span> knows this.
+        Not even the gold eyes themselves.
+      </p>
+      <p>
+        There is only a feeling: <em>when the world reaches a turning point, I must move.</em>
+        They do not answer every call. Only when the world itself stands at the edge of change
+        do those eyes quietly stir.
+      </p>
+      <p class="story-quote">He may change all —<br />and says almost nothing.</p>
+      <div class="story-voices">
+        <p class="voices-label">— What the other eyes say of him —</p>
+        <blockquote class="voice voice-purple">
+          "Only in the future where you move does the moon fall silent."
+          <cite>The Amethyst Eye</cite>
+        </blockquote>
+        <blockquote class="voice voice-red">
+          "The lore names you the final arbiter. Yet no one living knows what that means."
+          <cite>The Ruby Eye</cite>
+        </blockquote>
+      </div>
+    </div>
+  </article>
+
+  <p class="story-coda reveal">
+    The five eyes never fully know one another's fate.<br />
+    Yet beneath the two moons, they are bound.<br />
+    — And the only one who knows it all says nothing.
+  </p>
+
+</section>
+
+<hr class="rule" />
+
+<!-- POEM -->
+<section id="poem" style="text-align:left;">
+  <p class="section-label" style="text-align:left;">The Legacy of Eyes</p>
+  <h2>An Ancient Verse</h2>
+  <p>Long before the lineages were named in royal records, their fate was carried in a verse recited beneath the two moons.</p>
+
+  <div class="poem-wrapper">
+    <div class="poem-image-wrap">
+      <img src="lineage_gold.png"
+           alt="Gold lineage" />
+    </div>
+    <div class="poem-block">
+      <p>
+        <span class="poem-line-highlight">You who bear the amethyst eyes, daughter of the Azure Moon —</span><br />
+        choose love, and to the moon you shall return.
+      </p>
+      <p>
+        <span class="poem-line-highlight">You who bear the emerald eyes, blessing of the Amber Moon —</span><br />
+        your song shall water the earth, and life shall flow on.
+      </p>
+      <p>
+        <span class="poem-line-highlight">You who bear the sapphire eyes, keeper of the blood oath —</span><br />
+        keep the vow, and the royal line shall endure.
+      </p>
+      <p>
+        <span class="poem-line-highlight">You who bear the ruby eyes, silent watcher —</span><br />
+        eyes that mirror truth shall become a flame of memory.
+      </p>
+      <p style="margin-bottom:1rem;">
+        <span class="poem-line-highlight">You who bear the golden eyes, final judge of fate —</span><br />
+        when you move, transformation shall come upon the world.
+      </p>
+      <p class="poem-sig" style="font-family:'EB Garamond',Georgia,serif; font-style:italic; letter-spacing:0.08em;">— beneath the two moons</p>
+    </div>
+  </div>
+</section>
+
+<hr class="rule" />
+
+<!-- THEMES -->
+<section id="themes">
+  <p class="section-label">Core Themes</p>
+  <h2>The World's Quiet Undercurrent</h2>
+  <p>Elunaré is not a world of simple triumphs.</p>
+  <p>
+    It is a realm where beauty and sorrow often arrive holding the same lantern, where power is never free,
+    and where silence can preserve more truth than any song or sword.
+  </p>
+  <div class="themes-grid">
+    <div class="theme-item"><span>I</span>Oath &amp; Destiny</div>
+    <div class="theme-item"><span>II</span>Love &amp; Sacrifice</div>
+    <div class="theme-item"><span>III</span>Silence &amp; Witness</div>
+    <div class="theme-item"><span>IV</span>Earth &amp; Prayer</div>
+    <div class="theme-item"><span>V</span>Change &amp; Inheritance</div>
+    <div class="theme-item"><span>VI</span>Myth &amp; Personal Fate</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-overlay"></div>
+  <div class="cta-content">
+    <p class="section-label">Celtic Fantasy Music</p>
+    <h2>Hear the World of Elunaré</h2>
+    <p>Each piece of music is a fragment of the realm — a quiet road, a moonlit vow, a memory left inside stone.</p>
+    <p>
+      Listen not for a single story, but for the traces of many: the ones forgotten, the ones inherited,
+      and the ones still waiting beneath the two moons.
+    </p>
+    <a href="https://www.youtube.com/@ElunareCelticMusic" class="cta-btn" target="_blank">
+      Visit the Channel
+    </a>
+  </div>
+</section>
+
+<footer>
+  &copy; Elunaré – Celtic Fantasy Music 2025. All rights reserved.
+</footer>
+
+<script>
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach((el) => revealObserver.observe(el));
+</script>
+
+</body>
+</html>
